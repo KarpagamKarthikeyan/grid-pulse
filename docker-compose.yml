@@ -1,0 +1,45 @@
+# Local dev infra for grid-pulse.
+#
+# Run with:   docker compose up -d
+# Stop with:  docker compose down
+#
+# Brings up:
+#   - TimescaleDB (PostgreSQL + the timescaledb extension)
+#   - EMQX (MQTT broker for an MQTT-backed producer; off by default)
+
+services:
+  timescaledb:
+    image: timescale/timescaledb-ha:pg16
+    container_name: grid-pulse-timescaledb
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: grid_pulse_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - timescaledb_data:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  emqx:
+    image: emqx/emqx:5.7
+    container_name: grid-pulse-emqx
+    ports:
+      - "1883:1883"   # MQTT
+      - "8083:8083"   # MQTT over WebSocket
+      - "18083:18083" # Dashboard at http://localhost:18083 (admin / public)
+    environment:
+      EMQX_NODE_NAME: emqx@grid-pulse
+      EMQX_LOG__CONSOLE_HANDLER__LEVEL: warning
+    healthcheck:
+      test: ["CMD", "emqx", "ctl", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  timescaledb_data:
