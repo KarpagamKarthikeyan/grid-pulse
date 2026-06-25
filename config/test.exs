@@ -15,6 +15,14 @@ config :grid_pulse, GridPulseWeb.Endpoint,
   secret_key_base: "TXtm3kYeGfcxoGBm6QjN1w9RKOBIfYklZZvvW1KmFUF7J57VJUjG2/gyLnPn+SdW",
   server: false
 
+# In tests, leave the production fleet and Broadway pipeline out of the
+# supervision tree. Tests that need devices spawn their own via
+# `GridPulse.Devices.Supervisor.start_device/2`; tests that exercise the
+# pipeline call its callbacks directly.
+config :grid_pulse, :start_pipeline?, false
+config :grid_pulse, :start_simulator?, false
+config :grid_pulse, :devices, fleet_size: 0, tick_interval_ms: 100
+
 # Print only warnings and errors during test
 config :logger, level: :warning
 
