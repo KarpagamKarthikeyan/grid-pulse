@@ -129,8 +129,8 @@ defmodule GridPulseWeb.DashboardLive do
          latest_voltage_v: latest && (latest[:voltage_v] || latest.voltage_v),
          latest_current_a: latest && (latest[:current_a] || latest.current_a),
          avg_power_w: avg(powers),
-         min_power_w: powers != [] && Enum.min(powers),
-         max_power_w: powers != [] && Enum.max(powers),
+         min_power_w: if(powers == [], do: nil, else: Enum.min(powers)),
+         max_power_w: if(powers == [], do: nil, else: Enum.max(powers)),
          sample_count: length(buffer),
          last_seen_ms: last_seen_ms,
          status: classify_status(latest, last_seen_ms),
@@ -360,7 +360,7 @@ defmodule GridPulseWeb.DashboardLive do
                     {fmt_power(stats.avg_power_w)}
                   </td>
                   <td class="py-2 px-4 text-right font-mono text-gray-500 text-xs">
-                    <%= if stats.min_power_w and stats.max_power_w do %>
+                    <%= if stats.min_power_w do %>
                       {fmt_power(stats.min_power_w)} / {fmt_power(stats.max_power_w)}
                     <% else %>
                       —
